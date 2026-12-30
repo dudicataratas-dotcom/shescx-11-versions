@@ -1,0 +1,2083 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>shescx 11</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23181818' stroke='%23ffffff' stroke-width='2'/%3E%3Cpath d='M40 16C26 14 16 20 18 28c2 8 18 4 22 10 4 6-6 14-20 10 8 8 24 6 28-4 4-10-12-12-18-16-4-3 2-9 10-12z' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background-color: #050505;
+      background-image:
+        url('11.jpg'),
+        radial-gradient(circle at 50% 45%, #2a2a2a 0%, #0d0d0d 45%, #000000 100%);
+      background-size: cover;
+      background-position: center;
+      color: #ffffff;
+    }
+
+    body.drag-over::after {
+      content: "Solte arquivos, vídeos, áudios, imagens, .exe ou .shexe aqui";
+      position: fixed;
+      inset: 16px;
+      border: 2px dashed rgba(255, 255, 255, 0.7);
+      border-radius: 16px;
+      background: rgba(0, 0, 0, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      font-weight: 600;
+      z-index: 99999;
+      pointer-events: none;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .wallpaper-fallback {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.9;
+    }
+    .wallpaper-fallback .brand-mark {
+      margin-bottom: 12px;
+      filter: drop-shadow(0 0 24px rgba(255, 255, 255, 0.16));
+    }
+    .wallpaper-fallback .big-11 {
+      font-size: clamp(76px, 14vw, 180px);
+      font-weight: 800;
+      letter-spacing: -6px;
+      line-height: 0.9;
+      background: linear-gradient(180deg, #ffffff 0%, #7a7a7a 65%, #1c1c1c 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .wallpaper-fallback .subtitle {
+      margin-top: 10px;
+      font-size: clamp(15px, 2vw, 24px);
+      font-weight: 300;
+      letter-spacing: 3px;
+      color: #bdbdbd;
+    }
+
+    .desktop {
+      position: relative;
+      width: 100%;
+      height: calc(100vh - 44px);
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    /* Ícones posicionáveis na Área de Trabalho */
+    .desktop-icon {
+      position: absolute;
+      width: 84px;
+      padding: 8px 6px;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      text-align: center;
+      border: 1px solid transparent;
+    }
+    .desktop-icon:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+    .desktop-icon.selected {
+      background: rgba(255, 255, 255, 0.22);
+      border-color: rgba(255, 255, 255, 0.55);
+    }
+    .desktop-icon img.thumb {
+      width: 44px;
+      height: 44px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      pointer-events: none;
+    }
+    .desktop-icon span.label {
+      font-size: 11.5px;
+      color: #f0f0f0;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+      word-break: break-word;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .app-logo {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .app-window {
+      position: fixed;
+      top: 40px;
+      left: 110px;
+      width: min(860px, 88vw);
+      height: min(520px, 78vh);
+      background: rgba(16, 16, 16, 0.97);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+      z-index: 50;
+    }
+    .app-window.minimized { display: none !important; }
+    .app-window.focused { border-color: rgba(255, 255, 255, 0.45); }
+    .app-window.maximized {
+      top: 0 !important;
+      left: 0 !important;
+      width: 100vw !important;
+      height: calc(100vh - 44px) !important;
+      border-radius: 0 !important;
+    }
+
+    .win-titlebar {
+      height: 36px;
+      background: #1a1a1a;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 6px 0 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: move;
+    }
+    .win-title-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .win-controls { display: flex; align-items: center; gap: 2px; }
+    .win-btn {
+      width: 34px;
+      height: 26px;
+      border: none;
+      border-radius: 4px;
+      background: transparent;
+      color: #e6e6e6;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .win-btn:hover { background: rgba(255, 255, 255, 0.15); }
+    .win-btn.close:hover { background: #d93025; color: #fff; }
+
+    .win-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: #0d0d0d;
+    }
+    .win-toolbar {
+      display: flex;
+      gap: 8px;
+      padding: 7px 10px;
+      background: #141414;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      align-items: center;
+    }
+    .win-toolbar input {
+      flex: 1;
+      background: #0a0a0a;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 5px;
+      padding: 5px 10px;
+      color: #fff;
+      font-size: 12.5px;
+      outline: none;
+      user-select: text;
+    }
+    .win-toolbar button {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #fff;
+      border-radius: 5px;
+      padding: 5px 12px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .win-toolbar button:hover { background: rgba(255, 255, 255, 0.2); }
+
+    .explorer-wrap { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+    .explorer-nav {
+      display: flex; align-items: center; gap: 6px; padding: 6px 10px;
+      background: #191919; border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .explorer-nav-btn {
+      width: 28px; height: 26px; border: 1px solid transparent; border-radius: 4px;
+      background: transparent; color: #d8d8d8; cursor: pointer; font-size: 14px;
+    }
+    .explorer-nav-btn:hover { background: rgba(255, 255, 255, 0.12); }
+    .explorer-address {
+      flex: 1; height: 28px; background: #0f0f0f; border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 4px; padding: 0 10px; display: flex; align-items: center; font-size: 12px; color: #e2e2e2;
+    }
+    .explorer-main { flex: 1; display: flex; overflow: hidden; }
+    .explorer-sidebar {
+      width: 175px; background: #141414; border-right: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 10px 6px; display: flex; flex-direction: column; gap: 2px; overflow-y: auto;
+    }
+    .explorer-side-label {
+      font-size: 10.5px; color: #8c8c8c; padding: 6px 10px 4px; text-transform: uppercase;
+    }
+    .explorer-side-item {
+      display: flex; align-items: center; gap: 8px; padding: 7px 10px;
+      border-radius: 5px; font-size: 12.5px; color: #d8d8d8; cursor: pointer;
+    }
+    .explorer-side-item:hover { background: rgba(255, 255, 255, 0.09); }
+    .explorer-side-item.active { background: rgba(255, 255, 255, 0.16); color: #fff; font-weight: 600; }
+    .explorer-content {
+      flex: 1; padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; position: relative;
+    }
+    .explorer-content.folder-drop {
+      outline: 2px dashed rgba(255, 255, 255, 0.7);
+      outline-offset: -8px;
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .explorer-header-row, .explorer-row {
+      display: grid; grid-template-columns: 1fr 100px 115px 150px; align-items: center; padding: 7px 10px;
+    }
+    .explorer-header-row { border-bottom: 1px solid rgba(255, 255, 255, 0.08); font-size: 11px; color: #8f8f8f; }
+    .explorer-row { border-radius: 5px; font-size: 12.5px; color: #e8e8e8; cursor: pointer; }
+    .explorer-row:hover { background: rgba(255, 255, 255, 0.1); }
+    .explorer-row .name-col { display: flex; align-items: center; gap: 8px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .explorer-row .meta-col { font-size: 11.5px; color: #9e9e9e; }
+    .explorer-action-btn {
+      background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.18); color: #e0e0e0;
+      border-radius: 4px; padding: 3px 8px; font-size: 11px; cursor: pointer; margin-right: 4px; white-space: nowrap;
+    }
+    .explorer-action-btn:hover { background: rgba(255, 255, 255, 0.18); }
+    .explorer-action-btn.danger:hover { background: #d93025; border-color: #d93025; color: #fff; }
+    .explorer-status {
+      height: 24px; background: #141414; border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 0 12px; display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: #9a9a9a;
+    }
+
+    .tabs-bar {
+      display: flex; align-items: center; gap: 4px; padding: 6px 8px 0;
+      background: rgba(255, 255, 255, 0.03); border-bottom: 1px solid rgba(255, 255, 255, 0.1); overflow-x: auto;
+    }
+    .browser-tab {
+      display: flex; align-items: center; gap: 8px; padding: 6px 10px;
+      background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.08);
+      border-bottom: none; border-radius: 7px 7px 0 0; font-size: 12px; color: #cfcfcf; cursor: pointer; white-space: nowrap;
+    }
+    .browser-tab.active { background: #141414; color: #fff; border-color: rgba(255, 255, 255, 0.22); }
+    .tab-close { font-size: 13px; opacity: 0.7; padding: 0 2px; border-radius: 3px; }
+    .tab-close:hover { opacity: 1; background: rgba(255, 255, 255, 0.2); }
+    .tab-add {
+      width: 26px; height: 26px; border-radius: 6px; border: none; background: transparent;
+      color: #fff; font-size: 16px; cursor: pointer; margin-bottom: 2px;
+    }
+    .tab-add:hover { background: rgba(255, 255, 255, 0.15); }
+    .browser-frames { flex: 1; position: relative; background: #000; }
+    .browser-frames iframe, .win-body > iframe { width: 100%; height: 100%; border: none; background: #000; }
+    .browser-frames iframe { display: none; }
+    .browser-frames iframe.active { display: block; }
+
+    .terminal-out {
+      flex: 1; padding: 12px; font-family: Consolas, monospace; font-size: 13px;
+      color: #f0f0f0; overflow-y: auto; white-space: pre-wrap; line-height: 1.45; user-select: text;
+    }
+    .terminal-in-row {
+      display: flex; align-items: center; gap: 8px; padding: 8px 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1); font-family: Consolas, monospace; font-size: 13px;
+    }
+    .terminal-in-row input {
+      flex: 1; background: transparent; border: none; outline: none;
+      color: #fff; font-family: Consolas, monospace; font-size: 13px; user-select: text;
+    }
+
+    .notepad-area {
+      flex: 1; width: 100%; background: #0a0a0a; color: #f0f0f0; border: none; outline: none;
+      padding: 14px; font-family: Consolas, monospace; font-size: 14px; resize: none; user-select: text;
+    }
+
+    .media-box {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 20px; gap: 16px; background: #080808;
+    }
+    .media-box video { width: 100%; max-height: 100%; border-radius: 8px; background: #000; outline: none; }
+    .media-box audio { width: min(460px, 95%); outline: none; }
+    .media-title { font-size: 15px; font-weight: 600; color: #f0f0f0; text-align: center; }
+
+    .list-view { padding: 14px; display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 10px; overflow-y: auto; }
+    .list-card {
+      background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px; padding: 12px; font-size: 13px; cursor: pointer; display: flex; flex-direction: column; gap: 8px;
+    }
+    .list-card:hover { background: rgba(255, 255, 255, 0.12); }
+    .list-card small { color: #9b9b9b; font-size: 11px; }
+    .store-btn {
+      margin-top: auto; background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #fff; border-radius: 6px; padding: 5px 10px; font-size: 12px; cursor: pointer; font-weight: 600;
+    }
+    .store-btn:hover { background: #fff; color: #000; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(5px);
+      display: none; align-items: center; justify-content: center; z-index: 6000;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: min(400px, 92vw); background: #141414; border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 14px;
+    }
+    .modal-field { display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; color: #cfcfcf; }
+    .modal-field input, .modal-field select {
+      background: #0a0a0a; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 6px;
+      padding: 8px 10px; color: #fff; font-size: 13px; outline: none; user-select: text;
+    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+    .modal-actions button {
+      background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #fff; padding: 6px 14px; border-radius: 6px; font-size: 12.5px; cursor: pointer;
+    }
+    .modal-actions button.primary { background: #fff; color: #000; font-weight: 600; }
+
+    .img-viewer-img { width: 100%; height: 100%; object-fit: contain; background: #050505; }
+
+    .guide-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(6px);
+      display: flex; align-items: center; justify-content: center; z-index: 5000;
+    }
+    .guide-backdrop.hidden { display: none; }
+    .guide-window {
+      width: min(470px, 92vw); background: rgba(14, 14, 14, 0.97); border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 14px; padding: 24px; display: flex; flex-direction: column; gap: 14px;
+    }
+    .guide-header { display: flex; align-items: center; gap: 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.12); padding-bottom: 10px; }
+    .guide-list { display: flex; flex-direction: column; gap: 7px; font-size: 12.5px; color: #dedede; }
+    .guide-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 7px 12px; border-radius: 8px;
+    }
+    kbd {
+      background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #fff; padding: 2px 6px; border-radius: 4px; font-size: 11px; font-family: monospace; white-space: nowrap;
+    }
+    .guide-footer { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 10px; font-size: 12.5px; color: #cfcfcf; text-align: center; }
+
+    .context-menu {
+      position: fixed; background: rgba(22, 22, 22, 0.98); border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 8px; padding: 5px; min-width: 215px; display: none; flex-direction: column;
+      gap: 2px; z-index: 9500; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.85);
+    }
+    .context-menu.open { display: flex; }
+    .context-item {
+      padding: 7px 10px; border-radius: 5px; font-size: 12.5px; color: #e8e8e8; cursor: pointer;
+    }
+    .context-item:hover { background: rgba(255, 255, 255, 0.16); }
+
+    .taskbar {
+      position: fixed; bottom: 0; left: 0; width: 100%; height: 44px;
+      background: rgba(12, 12, 12, 0.94); backdrop-filter: blur(18px);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex; align-items: center; justify-content: space-between; padding: 0 12px; z-index: 2000;
+    }
+    .taskbar-left { display: flex; align-items: center; gap: 8px; overflow-x: auto; }
+    .search-pill {
+      display: flex; align-items: center; gap: 8px; height: 30px; width: 185px;
+      padding: 0 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .search-pill:focus-within { width: 220px; background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.5); }
+    .search-pill input { width: 100%; background: transparent; border: none; outline: none; color: #fff; font-size: 13px; user-select: text; }
+
+    .taskbar-apps { display: flex; align-items: center; gap: 5px; margin-left: 4px; }
+    .task-pill {
+      width: 34px; height: 32px; padding: 0; border-radius: 6px;
+      background: transparent; border: 1px solid transparent;
+      color: #dedede; cursor: pointer; display: inline-flex; align-items: center;
+      justify-content: center; position: relative;
+    }
+    .task-pill:hover { background: rgba(255, 255, 255, 0.14); }
+    .task-pill.has-win::after {
+      content: ""; position: absolute; bottom: 2px; width: 6px; height: 2px;
+      border-radius: 2px; background: rgba(255, 255, 255, 0.55); transition: width 0.15s ease;
+    }
+    .task-pill.active { background: rgba(255, 255, 255, 0.18); border-color: rgba(255, 255, 255, 0.3); }
+    .task-pill.active::after { width: 14px; background: #fff; }
+    .task-pill.minimized { opacity: 0.65; }
+    .task-sep { width: 1px; height: 20px; background: rgba(255, 255, 255, 0.15); margin: 0 3px; }
+
+    .taskbar-right { display: flex; align-items: center; gap: 10px; font-size: 12px; color: #e2e2e2; }
+    .tray-icons { display: flex; align-items: center; gap: 10px; opacity: 0.9; }
+    .clock { text-align: right; line-height: 1.15; font-variant-numeric: tabular-nums; padding: 2px 6px; }
+
+    .start-menu {
+      position: fixed; bottom: 54px; left: 12px; width: 380px;
+      background: rgba(16, 16, 16, 0.96); backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 12px;
+      padding: 16px; display: none; flex-direction: column; gap: 14px; z-index: 3000;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.78);
+    }
+    .start-menu.open { display: flex; }
+    .start-header { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(255, 255, 255, 0.1); padding-bottom: 10px; }
+    .start-header .brand { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; }
+    .app-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .app-item {
+      background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px; padding: 12px 6px; text-align: center; font-size: 12px; color: #e6e6e6;
+      cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 8px;
+    }
+    .app-item:hover, .app-item.selected { background: rgba(255, 255, 255, 0.2); border-color: #fff; color: #fff; font-weight: 600; }
+    .shortcuts-hint { font-size: 11px; color: #9b9b9b; border-top: 1px solid rgba(255, 255, 255, 0.08); padding-top: 10px; line-height: 1.5; }
+
+    .search-results {
+      position: fixed; bottom: 54px; left: 12px; width: 260px;
+      background: rgba(16, 16, 16, 0.96); backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 10px;
+      padding: 10px; display: none; flex-direction: column; gap: 4px; z-index: 3001;
+    }
+    .search-results.open { display: flex; }
+    .search-results-item {
+      padding: 8px 10px; border-radius: 6px; font-size: 13px; cursor: pointer;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .search-results-item:hover, .search-results-item.selected { background: rgba(255, 255, 255, 0.2); color: #fff; font-weight: 600; }
+
+    .snip-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.35); display: none; z-index: 9999; cursor: crosshair; }
+    .snip-overlay.active { display: block; }
+    .snip-toolbar {
+      position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+      background: rgba(18, 18, 18, 0.95); border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 10px; padding: 8px 14px; font-size: 13px; z-index: 10001; display: flex; align-items: center; gap: 10px;
+    }
+    .snip-toolbar button {
+      background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #fff; padding: 4px 10px; border-radius: 6px; font-size: 12px; cursor: pointer;
+    }
+    .snip-box {
+      position: fixed; border: 2px dashed #fff; background: rgba(255, 255, 255, 0.12);
+      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.45); pointer-events: none; display: none; z-index: 10000;
+    }
+    .snip-preview {
+      position: fixed; bottom: 58px; right: 16px; width: 320px; background: rgba(16, 16, 16, 0.97);
+      border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 12px; padding: 12px;
+      display: none; flex-direction: column; gap: 10px; z-index: 10003;
+    }
+    .snip-preview.show { display: flex; }
+    .snip-preview img { width: 100%; max-height: 180px; object-fit: contain; background: #000; border-radius: 6px; }
+    .snip-preview-actions { display: flex; gap: 8px; justify-content: flex-end; }
+    .snip-preview-actions button {
+      background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #fff; padding: 5px 10px; border-radius: 6px; font-size: 12px; cursor: pointer;
+    }
+
+    .toast {
+      position: fixed; bottom: 58px; right: 16px; background: rgba(20, 20, 20, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.22); color: #fff; padding: 10px 14px;
+      border-radius: 8px; font-size: 12px; display: none; z-index: 10004;
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+
+  <div class="wallpaper-fallback" id="wallpaperFallback">
+    <div class="brand-mark" id="wallpaperLogo"></div>
+    <div class="big-11">11</div>
+    <div class="subtitle">shescx 11</div>
+  </div>
+
+  <div class="desktop" id="desktop"></div>
+
+  <div id="windowsLayer"></div>
+
+  <div class="modal-backdrop" id="saveModal">
+    <div class="modal-box">
+      <h3>Salvar arquivo</h3>
+      <div class="modal-field">
+        <label for="saveFileName">Nome do arquivo</label>
+        <input type="text" id="saveFileName" placeholder="ex: anotacoes.txt" />
+      </div>
+      <div class="modal-field">
+        <label for="saveFolderSelect">Em que local salvar</label>
+        <select id="saveFolderSelect"></select>
+      </div>
+      <div class="modal-actions">
+        <button onclick="closeSaveModal()">Cancelar</button>
+        <button class="primary" onclick="confirmSaveFile()">Salvar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="folderModal">
+    <div class="modal-box">
+      <h3>Nova Pasta</h3>
+      <div class="modal-field">
+        <label for="newFolderName">Nome da pasta</label>
+        <input type="text" id="newFolderName" placeholder="ex: Projetos" />
+      </div>
+      <div class="modal-actions">
+        <button onclick="closeFolderModal()">Cancelar</button>
+        <button class="primary" onclick="confirmNewFolder()">Criar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="guide-backdrop" id="guideModal">
+    <div class="guide-window">
+      <div class="guide-header">
+        <span id="guideLogo"></span>
+        <h2>Guia do Usuário</h2>
+      </div>
+      <div class="guide-list">
+        <div class="guide-row"><span>Abrir / fechar Menu Iniciar</span><span><kbd>Alt</kbd></span></div>
+        <div class="guide-row"><span>Abrir app na Área de Trabalho</span><span>2 cliques ou <kbd>Enter</kbd></span></div>
+        <div class="guide-row"><span>Organizar Área de Trabalho</span><span>Arrastar ícones / Botão dir.</span></div>
+        <div class="guide-row"><span>Criar pastas</span><span>Botão dir. / Explorador</span></div>
+        <div class="guide-row"><span>Vídeos e músicas offline</span><span>Salvos em IndexedDB</span></div>
+        <div class="guide-row"><span>Baixar apps (.exe / .shexe)</span><span>shescx Store</span></div>
+        <div class="guide-row"><span>Pesquisar apps</span><span><kbd>Alt</kbd> + <kbd>S</kbd></span></div>
+        <div class="guide-row"><span>Salvar texto no Bloco de Notas</span><span><kbd>Ctrl</kbd> + <kbd>S</kbd></span></div>
+        <div class="guide-row"><span>Tirar Print sem compartilhar tela</span><span><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd></span></div>
+        <div class="guide-row"><span>Fechar janela ativa / este Guia</span><span><kbd>Alt</kbd> + <kbd>W</kbd></span></div>
+      </div>
+      <div class="guide-footer">
+        Para fechar este Guia do Usuário, pressione <kbd>Alt</kbd> + <kbd>W</kbd>
+      </div>
+    </div>
+  </div>
+
+  <div class="context-menu" id="contextMenu"></div>
+
+  <div class="start-menu" id="startMenu">
+    <div class="start-header">
+      <div class="brand"><span id="startLogo"></span><span>shescx 11</span></div>
+      <span style="font-size: 11px; color: #8c8c8c;">apps</span>
+    </div>
+    <div class="app-grid" id="appGrid"></div>
+    <div class="shortcuts-hint">
+      Clique para abrir (pode abrir 2+ janelas) • <b>Botão direito</b> para opções e fixar
+    </div>
+  </div>
+
+  <div class="search-results" id="searchResults"></div>
+
+  <div class="taskbar" id="taskbar">
+    <div class="taskbar-left">
+      <div class="search-pill">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#cfcfcf" stroke-width="2">
+          <circle cx="11" cy="11" r="7"></circle>
+          <line x1="16.65" y1="16.65" x2="21" y2="21"></line>
+        </svg>
+        <input type="text" id="searchInput" placeholder="pesquisar (Alt+S)" autocomplete="off" />
+      </div>
+      <div class="taskbar-apps" id="taskbarApps"></div>
+    </div>
+
+    <div class="taskbar-right">
+      <div class="tray-icons">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M5 12.55a11 11 0 0 1 14.08 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/>
+        </svg>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+        </svg>
+        <svg width="18" height="14" viewBox="0 0 24 14" fill="none" stroke="currentColor" stroke-width="1.8">
+          <rect x="1" y="2" width="18" height="10" rx="2"/>
+          <rect x="3" y="4" width="12" height="6" fill="currentColor"/>
+          <line x1="21" y1="5" x2="21" y2="9" stroke-width="2"/>
+        </svg>
+      </div>
+      <div class="clock">
+        <div id="clockTime">21:47</div>
+        <div id="clockDate">24/12/2026</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="snip-overlay" id="snipOverlay">
+    <div class="snip-toolbar">
+      <span>Arraste para recortar a área do print</span>
+      <button onclick="cancelSnip()">Cancelar (ESC)</button>
+    </div>
+    <div class="snip-box" id="snipBox"></div>
+  </div>
+
+  <div class="snip-preview" id="snipPreview">
+    <div style="font-size:12px;font-weight:600;display:flex;justify-content:space-between;">
+      <span>Print salvo em Imagens</span>
+      <span id="snipDims" style="color:#a0a0a0;font-weight:400;"></span>
+    </div>
+    <img id="snipPreviewImg" alt="Preview do recorte" />
+    <div class="snip-preview-actions">
+      <button onclick="downloadSnip()">Baixar PNG</button>
+      <button onclick="closeSnipPreview()">Fechar</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script>
+    // ====== LOGO SHESCX EM SVG NÍTIDO (inspirada no "S" enviado) ======
+    function getShescxLogo(size = 28) {
+      return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="32" cy="32" r="29" fill="#222222" stroke="#ffffff" stroke-width="2.5"/>
+        <path d="M41.5 16.5C27.5 14 17.5 20.5 19 28.5C20.5 36 37 32.5 40.5 39C44 45.5 33 52 19 48.5C27.5 55.5 43.5 53 47 42.5C50 33.5 35 30 29 26.5C25 24 31 18.5 41.5 16.5Z" fill="#ffffff"/>
+      </svg>`;
+    }
+
+    document.getElementById('wallpaperLogo').innerHTML = getShescxLogo(74);
+    document.getElementById('guideLogo').innerHTML = getShescxLogo(28);
+    document.getElementById('startLogo').innerHTML = getShescxLogo(24);
+
+    // ====== BANCO INDEXEDDB (para vídeos e músicas não sumirem ao recarregar) ======
+    const DB_NAME = 'shescx11_media_db';
+    const STORE_NAME = 'blobs';
+    let mediaDB = null;
+
+    function openMediaDB() {
+      return new Promise((resolve) => {
+        if (!window.indexedDB) return resolve(null);
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
+        };
+        req.onsuccess = (e) => { mediaDB = e.target.result; resolve(mediaDB); };
+        req.onerror = () => resolve(null);
+      });
+    }
+
+    function saveBlobToDB(id, blob) {
+      return new Promise((resolve) => {
+        if (!mediaDB) return resolve(false);
+        const tx = mediaDB.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).put(blob, id);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => resolve(false);
+      });
+    }
+
+    function getBlobFromDB(id) {
+      return new Promise((resolve) => {
+        if (!mediaDB) return resolve(null);
+        const tx = mediaDB.transaction(STORE_NAME, 'readonly');
+        const req = tx.objectStore(STORE_NAME).get(id);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => resolve(null);
+      });
+    }
+
+    function deleteBlobFromDB(id) {
+      if (!mediaDB) return;
+      const tx = mediaDB.transaction(STORE_NAME, 'readwrite');
+      tx.objectStore(STORE_NAME).delete(id);
+    }
+
+    // ====== ARMAZENAMENTO UNIFICADO (nunca perde arquivos ao mudar de versão) ======
+    const FS_MASTER_KEY = 'shescx11_fs_master';
+    const PINS_MASTER_KEY = 'shescx11_pins_master';
+    const POS_KEY = 'shescx11_desktop_positions';
+    const BASE_FOLDERS = ['Desktop', 'Documentos', 'Downloads', 'Imagens', 'Músicas', 'Vídeos'];
+
+    function defaultFS() {
+      return {
+        Desktop: [],
+        Documentos: [
+          {
+            id: 'welcome-txt',
+            name: 'bem-vindo.txt',
+            type: 'text',
+            content: 'Bem-vindo ao shescx 11!\nVídeos, músicas, imagens, pastas e apps ficam salvos no navegador e não somem ao recarregar.',
+            date: new Date().toLocaleDateString('pt-BR')
+          }
+        ],
+        Downloads: [],
+        Imagens: [],
+        Músicas: [],
+        Vídeos: [],
+        Lixeira: []
+      };
+    }
+
+    function loadAndMigrateFS() {
+      const result = defaultFS();
+      const legacyKeys = ['shescx11_fs_v1', 'shescx11_fs_v2', 'shescx11_fs_v3', FS_MASTER_KEY];
+      let foundAny = false;
+      const seenIds = new Set();
+
+      legacyKeys.forEach(key => {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== 'object') return;
+          if (!foundAny && parsed.Documentos) {
+            result.Documentos = [];
+          }
+          foundAny = true;
+          Object.keys(parsed).forEach(folder => {
+            if (!Array.isArray(result[folder])) result[folder] = [];
+            if (!Array.isArray(parsed[folder])) return;
+            parsed[folder].forEach(item => {
+              if (!item || !item.id || seenIds.has(item.id)) return;
+              seenIds.add(item.id);
+              result[folder].push(item);
+            });
+          });
+        } catch {}
+      });
+
+      [...BASE_FOLDERS, 'Lixeira'].forEach(f => {
+        if (!Array.isArray(result[f])) result[f] = [];
+      });
+
+      try { localStorage.setItem(FS_MASTER_KEY, JSON.stringify(result)); } catch {}
+      return result;
+    }
+
+    function loadPins() {
+      try {
+        const raw = localStorage.getItem(PINS_MASTER_KEY) || localStorage.getItem('shescx11_pins_v2') || localStorage.getItem('shescx11_pins_v1');
+        if (!raw) return { taskbar: ['browser', 'files', 'store'], desktop: ['browser', 'notepad', 'store'] };
+        const p = JSON.parse(raw);
+        return {
+          taskbar: Array.isArray(p.taskbar) ? p.taskbar : [],
+          desktop: Array.isArray(p.desktop) ? p.desktop : []
+        };
+      } catch {
+        return { taskbar: ['browser', 'files', 'store'], desktop: ['browser', 'notepad', 'store'] };
+      }
+    }
+
+    function loadPositions() {
+      try { return JSON.parse(localStorage.getItem(POS_KEY) || '{}') || {}; }
+      catch { return {}; }
+    }
+
+    let fs = loadAndMigrateFS();
+    let pins = loadPins();
+    let desktopPositions = loadPositions();
+
+    function getAllFolders() {
+      return Object.keys(fs).filter(k => k !== 'Lixeira');
+    }
+
+    function persistFS() {
+      try { localStorage.setItem(FS_MASTER_KEY, JSON.stringify(fs)); }
+      catch { showToast('Memória de texto cheia! Esvazie a Lixeira.'); }
+    }
+    function persistPins() {
+      localStorage.setItem(PINS_MASTER_KEY, JSON.stringify(pins));
+    }
+    function persistPositions() {
+      localStorage.setItem(POS_KEY, JSON.stringify(desktopPositions));
+    }
+
+    function getAppLogo(id, size = 28) {
+      const svgs = {
+        browser: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="9.5" stroke="#fff" stroke-width="1.8"/>
+          <ellipse cx="12" cy="12" rx="4.2" ry="9.5" stroke="#bdbdbd" stroke-width="1.5"/>
+          <line x1="2.8" y1="12" x2="21.2" y2="12" stroke="#bdbdbd" stroke-width="1.5"/>
+        </svg>`,
+        youtube: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">
+          <rect x="2" y="5" width="20" height="14" rx="4" fill="#fff"/>
+          <polygon points="10,9 16,12 10,15" fill="#0a0a0a"/>
+        </svg>`,
+        terminal: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">
+          <rect x="2.5" y="4" width="19" height="16" rx="3" fill="#181818" stroke="#fff" stroke-width="1.7"/>
+          <path d="M7 9.5L10.5 12L7 14.5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="12.5" y1="14.5" x2="17" y2="14.5" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>`,
+        files: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">
+          <path d="M3 7.5C3 6.4 3.9 5.5 5 5.5H9.5L11.5 8H19C20.1 8 21 8.9 21 10V17.5C21 18.6 20.1 19.5 19 19.5H5C3.9 19.5 3 18.6 3 17.5V7.5Z" fill="#e6e6e6"/>
+        </svg>`,
+        trash: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">
+          <path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M6 7l1 13a1.5 1.5 0 0 0 1.5 1.4h7A1.5 1.5 0 0 0 17 20l1-13" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="10" y1="11" x2="10" y2="17" stroke="#bdbdbd" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="14" y1="11" x2="14" y2="17" stroke="#bdbdbd" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>`,
+        notepad: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">
+          <rect x="4.5" y="3" width="15" height="18" rx="2.5" fill="#fff"/>
+          <line x1="8" y1="8" x2="16" y2="8" stroke="#111" stroke-width="1.7" stroke-linecap="round"/>
+          <line x1="8" y1="12" x2="16" y2="12" stroke="#111" stroke-width="1.7" stroke-linecap="round"/>
+          <line x1="8" y1="16" x2="13" y2="16" stroke="#111" stroke-width="1.7" stroke-linecap="round"/>
+        </svg>`,
+        store: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">
+          <path d="M5 8h14l-1.2 12H6.2L5 8z" fill="#fff"/>
+          <path d="M9 8V6a3 3 0 0 1 6 0v2" stroke="#fff" stroke-width="1.8"/>
+          <path d="M9.5 11.5l5 5M14.5 11.5l-5 5" stroke="#000" stroke-width="2" stroke-linecap="round"/>
+        </svg>`,
+        snip: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">
+          <path d="M6 3v13a2 2 0 0 0 2 2h13" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M3 6h13a2 2 0 0 1 2 2v13" stroke="#9e9e9e" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>`,
+        audio: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">
+          <path d="M9 18V5l12-2v13" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="6" cy="18" r="3" fill="#fff"/>
+          <circle cx="18" cy="16" r="3" fill="#fff"/>
+        </svg>`,
+        video: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">
+          <rect x="2.5" y="5" width="14" height="14" rx="2.5" stroke="#fff" stroke-width="1.8"/>
+          <polygon points="16.5,9.5 21.5,6.5 21.5,17.5 16.5,14.5" fill="#fff"/>
+        </svg>`,
+        exe: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">
+          <rect x="3" y="4" width="18" height="16" rx="3" fill="#1b1b1b" stroke="#fff" stroke-width="1.8"/>
+          <text x="12" y="14.5" text-anchor="middle" fill="#fff" font-size="6.8" font-weight="800" font-family="Consolas, monospace">EXE</text>
+        </svg>`,
+        shexe: `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">
+          <rect x="3" y="4" width="18" height="16" rx="3" fill="#fff"/>
+          <text x="12" y="14.5" text-anchor="middle" fill="#000" font-size="6" font-weight="900" font-family="Consolas, monospace">SHX</text>
+        </svg>`,
+        guide: getShescxLogo(size)
+      };
+      return svgs[id] || svgs.files;
+    }
+
+    const apps = [
+      { name: 'Navegador', id: 'browser', desc: 'Google IGU com guias' },
+      { name: 'YouTube', id: 'youtube', desc: 'Player iframe' },
+      { name: 'Terminal', id: 'terminal', desc: 'Linha de comando' },
+      { name: 'Arquivos', id: 'files', desc: 'Explorador estilo Windows' },
+      { name: 'Lixeira', id: 'trash', desc: 'Arquivos excluídos' },
+      { name: 'Bloco de Notas', id: 'notepad', desc: 'Editor (Ctrl+S salva)' },
+      { name: 'Store', id: 'store', desc: 'Baixar .exe e .shexe' },
+      { name: 'Recorte', id: 'snip', desc: 'Print (Alt+Shift+P)' },
+      { name: 'Guia', id: 'guide', desc: 'Atalhos do sistema' }
+    ];
+
+    const storeCatalog = [
+      { name: 'CalcPro.shexe', ext: 'shexe', desc: 'Calculadora minimalista', payload: 'shescx-app:calc' },
+      { name: 'PaintLite.exe', ext: 'exe', desc: 'Quadro de desenho rápido', payload: 'shescx-app:paint' },
+      { name: 'ClockX.shexe', ext: 'shexe', desc: 'Cronômetro e relógio digital', payload: 'shescx-app:clock' },
+      { name: 'SysInfo.exe', ext: 'exe', desc: 'Informações do shescx 11', payload: 'shescx-app:sysinfo' },
+      { name: 'NotesPlus.shexe', ext: 'shexe', desc: 'Bloco de notas extra', payload: 'shescx-app:notes' },
+      { name: 'MediaDeck.exe', ext: 'exe', desc: 'Player de áudio e vídeo', payload: 'shescx-app:media' }
+    ];
+
+    const windowsLayer = document.getElementById('windowsLayer');
+    const desktopEl = document.getElementById('desktop');
+    const taskbarApps = document.getElementById('taskbarApps');
+    const startMenu = document.getElementById('startMenu');
+    const appGrid = document.getElementById('appGrid');
+    const guideModal = document.getElementById('guideModal');
+    const searchInput = document.getElementById('searchInput');
+    const searchResults = document.getElementById('searchResults');
+    const contextMenu = document.getElementById('contextMenu');
+    const toast = document.getElementById('toast');
+    const saveModal = document.getElementById('saveModal');
+    const folderModal = document.getElementById('folderModal');
+
+    let openWindows = [];
+    let activeWinId = null;
+    let winSeq = 1;
+    let zTop = 60;
+    let menuIndex = 0;
+    let searchMatches = [...apps];
+    let searchIndex = 0;
+    let savingWinId = null;
+    let selectedDesktopIdx = -1;
+    const runtimeBlobUrls = new Map();
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.remove('show'), 2800);
+    }
+
+    function fileIcon(file, size = 16) {
+      if (file.type === 'folder') return getAppLogo('files', size);
+      if (file.type === 'image') return getAppLogo('snip', size);
+      if (file.type === 'audio') return getAppLogo('audio', size);
+      if (file.type === 'video') return getAppLogo('video', size);
+      if (file.type === 'exe') return getAppLogo('exe', size);
+      if (file.type === 'shexe') return getAppLogo('shexe', size);
+      return getAppLogo('notepad', size);
+    }
+
+    function fileTypeLabel(file) {
+      if (file.type === 'folder') return 'Pasta';
+      if (file.type === 'image') return 'Imagem';
+      if (file.type === 'audio') return 'Áudio / Música';
+      if (file.type === 'video') return 'Vídeo';
+      if (file.type === 'exe') return 'Executável (.exe)';
+      if (file.type === 'shexe') return 'App (.shexe)';
+      return 'Texto';
+    }
+
+    function detectFileType(name, mime = '') {
+      const lower = (name || '').toLowerCase();
+      if (lower.endsWith('.shexe')) return 'shexe';
+      if (lower.endsWith('.exe')) return 'exe';
+      if (mime.startsWith('image/') || /\.(png|jpe?g|gif|webp|bmp|svg)$/.test(lower)) return 'image';
+      if (mime.startsWith('audio/') || /\.(mp3|wav|ogg|m4a|flac|aac)$/.test(lower)) return 'audio';
+      if (mime.startsWith('video/') || /\.(mp4|webm|mov|mkv|ogg|avi)$/.test(lower)) return 'video';
+      return 'text';
+    }
+
+    async function resolveFileUrl(file) {
+      if (runtimeBlobUrls.has(file.id)) return runtimeBlobUrls.get(file.id);
+      if (file.inIndexedDB) {
+        const blob = await getBlobFromDB(file.id);
+        if (blob) {
+          const url = URL.createObjectURL(blob);
+          runtimeBlobUrls.set(file.id, url);
+          return url;
+        }
+        return null;
+      }
+      return file.content || null;
+    }
+
+    async function ingestFilesToFolder(fileList, folder) {
+      const files = [...(fileList || [])];
+      if (!files.length) return;
+      for (const file of files) {
+        const type = detectFileType(file.name, file.type);
+        const id = 'f-' + Date.now() + Math.random().toString(36).slice(2, 6);
+        const date = new Date().toLocaleDateString('pt-BR');
+
+        if (type === 'video' || type === 'audio' || type === 'image') {
+          const saved = await saveBlobToDB(id, file);
+          if (saved) {
+            const url = URL.createObjectURL(file);
+            runtimeBlobUrls.set(id, url);
+            fs[folder].push({ id, name: file.name, type, inIndexedDB: true, date });
+            persistFS();
+            renderDesktop();
+            refreshAllExplorers();
+            showToast(`${file.name} salvo em ${folder}!`);
+            continue;
+          }
+        }
+
+        const reader = new FileReader();
+        reader.onload = () => {
+          fs[folder].push({ id, name: file.name, type, content: reader.result, date });
+          persistFS();
+          renderDesktop();
+          refreshAllExplorers();
+          showToast(`${file.name} adicionado em ${folder}`);
+        };
+        if (type === 'text' && !file.type.startsWith('image/')) reader.readAsText(file);
+        else reader.readAsDataURL(file);
+      }
+    }
+
+    // ====== CRIAR PASTAS ======
+    function openFolderModal() {
+      const inp = document.getElementById('newFolderName');
+      inp.value = 'Nova Pasta';
+      folderModal.classList.add('open');
+      setTimeout(() => { inp.focus(); inp.select(); }, 30);
+    }
+
+    function closeFolderModal() {
+      folderModal.classList.remove('open');
+    }
+
+    function confirmNewFolder() {
+      const name = document.getElementById('newFolderName').value.trim();
+      if (!name) return showToast('Digite o nome da pasta.');
+      if (fs[name]) return showToast('Já existe uma pasta com esse nome.');
+      fs[name] = [];
+      persistFS();
+      renderDesktop();
+      refreshAllExplorers();
+      closeFolderModal();
+      showToast(`Pasta "${name}" criada!`);
+    }
+
+    // ====== ÁREA DE TRABALHO (COM ARRASTAR E ORGANIZAR) ======
+    function getDesktopItems() {
+      const items = [
+        { key: 'trash', kind: 'trash', name: `Lixeira${fs.Lixeira.length ? ` (${fs.Lixeira.length})` : ''}`, icon: getAppLogo('trash', 38) }
+      ];
+      pins.desktop.forEach(appId => {
+        if (appId === 'trash') return;
+        const app = apps.find(a => a.id === appId);
+        if (app) items.push({ key: 'app:' + app.id, kind: 'app', id: app.id, name: app.name, icon: getAppLogo(app.id, 38) });
+      });
+      getAllFolders().filter(f => !BASE_FOLDERS.includes(f)).forEach(folderName => {
+        items.push({ key: 'folder:' + folderName, kind: 'folder', id: folderName, name: folderName, icon: getAppLogo('files', 38) });
+      });
+      (fs.Desktop || []).forEach(file => {
+        const imgSrc = file.inIndexedDB ? (runtimeBlobUrls.get(file.id) || '') : file.content;
+        items.push({
+          key: 'file:' + file.id,
+          kind: 'file',
+          id: file.id,
+          file,
+          name: file.name,
+          icon: (file.type === 'image' && imgSrc) ? `<img class="thumb" src="${imgSrc}" alt="${file.name}" />` : fileIcon(file, 38)
+        });
+      });
+      return items;
+    }
+
+    function autoOrganizeDesktop() {
+      desktopPositions = {};
+      const items = getDesktopItems();
+      const maxH = Math.max(200, window.innerHeight - 130);
+      let x = 14, y = 14;
+      items.forEach(item => {
+        desktopPositions[item.key] = { x, y };
+        y += 96;
+        if (y > maxH) { y = 14; x += 94; }
+      });
+      persistPositions();
+      renderDesktop();
+      showToast('Área de trabalho organizada!');
+    }
+
+    function openDesktopItem(idx) {
+      const item = getDesktopItems()[idx];
+      if (!item) return;
+      if (item.kind === 'trash') openApp('trash');
+      else if (item.kind === 'app') openApp(item.id);
+      else if (item.kind === 'folder') openExplorerWin(item.id);
+      else if (item.kind === 'file') openFile('Desktop', item.id);
+    }
+
+    let iconDrag = null;
+    function renderDesktop() {
+      const items = getDesktopItems();
+      if (selectedDesktopIdx >= items.length) selectedDesktopIdx = -1;
+      const maxH = Math.max(200, window.innerHeight - 130);
+      let autoX = 14, autoY = 14;
+
+      desktopEl.innerHTML = '';
+      items.forEach((item, idx) => {
+        let pos = desktopPositions[item.key];
+        if (!pos) {
+          pos = { x: autoX, y: autoY };
+          desktopPositions[item.key] = pos;
+        }
+        autoY += 96;
+        if (autoY > maxH) { autoY = 14; autoX += 94; }
+
+        const div = document.createElement('div');
+        div.className = 'desktop-icon' + (idx === selectedDesktopIdx ? ' selected' : '');
+        div.style.left = pos.x + 'px';
+        div.style.top = pos.y + 'px';
+        div.innerHTML = `${item.icon}<span class="label">${item.name}</span>`;
+
+        div.addEventListener('mousedown', (e) => {
+          if (e.button !== 0) return;
+          e.stopPropagation();
+          selectedDesktopIdx = idx;
+          iconDrag = { key: item.key, el: div, startX: e.clientX, startY: e.clientY, origX: pos.x, origY: pos.y, moved: false };
+          desktopEl.querySelectorAll('.desktop-icon').forEach((el, i) => el.classList.toggle('selected', i === idx));
+        });
+
+        div.addEventListener('dblclick', (e) => {
+          e.stopPropagation();
+          openDesktopItem(idx);
+        });
+
+        div.addEventListener('contextmenu', (e) => {
+          selectedDesktopIdx = idx;
+          if (item.kind === 'app') showAppContext(e, item.id);
+          else if (item.kind === 'file') showFileContext(e, 'Desktop', item.id);
+          else if (item.kind === 'folder') showFolderContext(e, item.id);
+          else showTrashContext(e);
+        });
+
+        desktopEl.appendChild(div);
+      });
+    }
+
+    window.addEventListener('mousemove', (e) => {
+      if (iconDrag) {
+        const dx = e.clientX - iconDrag.startX;
+        const dy = e.clientY - iconDrag.startY;
+        if (Math.abs(dx) > 4 || Math.abs(dy) > 4) iconDrag.moved = true;
+        if (iconDrag.moved) {
+          const nx = Math.max(4, Math.min(window.innerWidth - 90, iconDrag.origX + dx));
+          const ny = Math.max(4, Math.min(window.innerHeight - 130, iconDrag.origY + dy));
+          iconDrag.el.style.left = nx + 'px';
+          iconDrag.el.style.top = ny + 'px';
+          desktopPositions[iconDrag.key] = { x: nx, y: ny };
+        }
+      }
+      if (dragEl) {
+        dragEl.style.left = Math.max(0, e.clientX - dragOffX) + 'px';
+        dragEl.style.top = Math.max(0, e.clientY - dragOffY) + 'px';
+      }
+    });
+
+    window.addEventListener('mouseup', () => {
+      if (iconDrag) {
+        if (iconDrag.moved) persistPositions();
+        iconDrag = null;
+      }
+      dragEl = null;
+    });
+
+    // ====== MENUS DE CONTEXTO ======
+    document.addEventListener('contextmenu', (e) => {
+      if (e.target.closest('.desktop-icon')) return;
+      if (e.target.closest('.explorer-row')) return;
+      if (e.target.closest('.app-item')) return;
+      if (e.target.closest('.task-pill')) return;
+      if (e.target.closest('.search-results-item')) return;
+
+      e.preventDefault();
+      if (e.target.closest('#taskbar')) {
+        contextMenu.innerHTML = `
+          <div class="context-item" onclick="toggleStartMenu(); closeContextMenu();">Abrir Menu Iniciar (Alt)</div>
+          <div class="context-item" onclick="openApp('files'); closeContextMenu();">Abrir Explorador de Arquivos</div>
+          <div class="context-item" onclick="openApp('store'); closeContextMenu();">Abrir shescx Store</div>
+          <div class="context-item" onclick="openApp('terminal'); closeContextMenu();">Abrir Terminal</div>
+        `;
+        positionContextMenu(e.clientX, e.clientY);
+        return;
+      }
+      if (e.target.closest('input') || e.target.closest('textarea')) {
+        const target = e.target;
+        contextMenu.innerHTML = `
+          <div class="context-item" onclick="try{navigator.clipboard.writeText(window.getSelection().toString())}catch{}; closeContextMenu();">Copiar</div>
+          <div class="context-item" id="ctxSelectAll">Selecionar tudo</div>
+        `;
+        contextMenu.querySelector('#ctxSelectAll').onclick = () => { target.select(); closeContextMenu(); };
+        positionContextMenu(e.clientX, e.clientY);
+        return;
+      }
+      showDesktopContext(e);
+    });
+
+    function showTrashContext(e) {
+      e.preventDefault(); e.stopPropagation();
+      contextMenu.innerHTML = `
+        <div class="context-item" onclick="openApp('trash'); closeContextMenu();">Abrir Lixeira</div>
+        <div class="context-item" onclick="emptyTrash(); closeContextMenu();">Esvaziar Lixeira</div>
+      `;
+      positionContextMenu(e.clientX, e.clientY);
+    }
+
+    function showFolderContext(e, folderName) {
+      e.preventDefault(); e.stopPropagation();
+      contextMenu.innerHTML = `
+        <div class="context-item" onclick="openExplorerWin('${folderName}'); closeContextMenu();">Abrir pasta</div>
+        <div class="context-item" onclick="deleteCustomFolder('${folderName}'); closeContextMenu();">Excluir pasta</div>
+      `;
+      positionContextMenu(e.clientX, e.clientY);
+    }
+
+    function deleteCustomFolder(name) {
+      if (BASE_FOLDERS.includes(name)) return;
+      (fs[name] || []).forEach(f => { if (f.inIndexedDB) deleteBlobFromDB(f.id); });
+      delete fs[name];
+      delete desktopPositions['folder:' + name];
+      persistFS(); persistPositions();
+      renderDesktop(); refreshAllExplorers();
+      showToast(`Pasta "${name}" removida.`);
+    }
+
+    function showDesktopContext(e) {
+      e.preventDefault(); e.stopPropagation();
+      selectedDesktopIdx = -1;
+      desktopEl.querySelectorAll('.desktop-icon').forEach(el => el.classList.remove('selected'));
+      contextMenu.innerHTML = `
+        <div class="context-item" onclick="openFolderModal(); closeContextMenu();">Nova Pasta</div>
+        <div class="context-item" onclick="openApp('notepad'); closeContextMenu();">Novo Texto (Bloco de Notas)</div>
+        <div class="context-item" onclick="autoOrganizeDesktop(); closeContextMenu();">Organizar ícones (Alinhar)</div>
+        <div class="context-item" onclick="openApp('files'); closeContextMenu();">Abrir Explorador de Arquivos</div>
+        <div class="context-item" onclick="openApp('store'); closeContextMenu();">Abrir shescx Store</div>
+        <div class="context-item" onclick="openApp('guide'); closeContextMenu();">Guia do Usuário</div>
+      `;
+      positionContextMenu(e.clientX, e.clientY);
+    }
+
+    desktopEl.addEventListener('click', () => {
+      if (selectedDesktopIdx !== -1) {
+        selectedDesktopIdx = -1;
+        desktopEl.querySelectorAll('.desktop-icon').forEach(el => el.classList.remove('selected'));
+      }
+    });
+
+    function togglePinTaskbar(appId) {
+      pins.taskbar = pins.taskbar.includes(appId) ? pins.taskbar.filter(id => id !== appId) : [...pins.taskbar, appId];
+      persistPins(); renderTaskbar(); closeContextMenu();
+    }
+    function togglePinDesktop(appId) {
+      pins.desktop = pins.desktop.includes(appId) ? pins.desktop.filter(id => id !== appId) : [...pins.desktop, appId];
+      persistPins(); renderDesktop(); closeContextMenu();
+    }
+
+    function showAppContext(e, appId) {
+      e.preventDefault(); e.stopPropagation();
+      const onBar = pins.taskbar.includes(appId);
+      const onDesk = pins.desktop.includes(appId);
+      contextMenu.innerHTML = `
+        <div class="context-item" onclick="openApp('${appId}'); closeContextMenu();">Abrir nova janela</div>
+        <div class="context-item" onclick="togglePinTaskbar('${appId}')">${onBar ? 'Desafixar da barra de tarefas' : 'Fixar na barra de tarefas'}</div>
+        <div class="context-item" onclick="togglePinDesktop('${appId}')">${onDesk ? 'Remover da área de trabalho' : 'Fixar na área de trabalho'}</div>
+      `;
+      positionContextMenu(e.clientX, e.clientY);
+    }
+
+    function showFileContext(e, folder, fileId) {
+      e.preventDefault(); e.stopPropagation();
+      contextMenu.innerHTML = `
+        <div class="context-item" onclick="openFile('${folder}', '${fileId}'); closeContextMenu();">Abrir / Executar</div>
+        <div class="context-item" onclick="downloadFile('${folder}', '${fileId}'); closeContextMenu();">Baixar no PC</div>
+        <div class="context-item" onclick="moveToTrash('${folder}', '${fileId}'); closeContextMenu();">Mover para a Lixeira</div>
+      `;
+      positionContextMenu(e.clientX, e.clientY);
+    }
+
+    function positionContextMenu(x, y) {
+      contextMenu.style.left = Math.min(x, window.innerWidth - 225) + 'px';
+      contextMenu.style.top = Math.min(y, window.innerHeight - 230) + 'px';
+      contextMenu.classList.add('open');
+    }
+    function closeContextMenu() { contextMenu.classList.remove('open'); }
+
+    // Drag & Drop global
+    window.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      if (!e.target.closest('.explorer-content')) document.body.classList.add('drag-over');
+    });
+    window.addEventListener('dragleave', (e) => {
+      if (e.relatedTarget === null) document.body.classList.remove('drag-over');
+    });
+    window.addEventListener('drop', (e) => {
+      if (e.target.closest('.explorer-content')) return;
+      e.preventDefault();
+      document.body.classList.remove('drag-over');
+      ingestFilesToFolder(e.dataTransfer?.files, 'Desktop');
+    });
+
+    // ====== BARRA DE TAREFAS ======
+    function renderTaskbar() {
+      const pinnedHtml = pins.taskbar.map(appId => {
+        const app = apps.find(a => a.id === appId);
+        if (!app) return '';
+        const appWins = openWindows.filter(w => w.appId === appId);
+        const isActive = appWins.some(w => w.winId === activeWinId && !w.minimized);
+        return `
+          <button class="task-pill ${appWins.length ? 'has-win' : ''} ${isActive ? 'active' : ''}"
+                  title="${app.name}"
+                  onclick="taskbarAppClick('${appId}')"
+                  oncontextmenu="showAppContext(event, '${appId}')">
+            ${getAppLogo(appId, 18)}
+          </button>
+        `;
+      }).join('');
+
+      const unpinnedWins = openWindows.filter(w => !pins.taskbar.includes(w.appId));
+      const openHtml = unpinnedWins.map(w => {
+        const isActive = w.winId === activeWinId && !w.minimized;
+        return `
+          <button class="task-pill has-win ${isActive ? 'active' : ''} ${w.minimized ? 'minimized' : ''}"
+                  title="${w.title}"
+                  onclick="toggleWinFromTaskbar('${w.winId}')">
+            ${getAppLogo(w.appId, 18)}
+          </button>
+        `;
+      }).join('');
+
+      taskbarApps.innerHTML = pinnedHtml + (pinnedHtml && openHtml ? '<div class="task-sep"></div>' : '') + openHtml;
+    }
+
+    function taskbarAppClick(appId) {
+      const appWins = openWindows.filter(w => w.appId === appId);
+      if (!appWins.length) return openApp(appId);
+      toggleWinFromTaskbar(appWins[appWins.length - 1].winId);
+    }
+
+    function toggleWinFromTaskbar(winId) {
+      const w = openWindows.find(x => x.winId === winId);
+      if (!w) return;
+      if (w.minimized) { w.minimized = false; w.el.classList.remove('minimized'); focusWin(winId); }
+      else if (activeWinId === winId) minimizeWin(winId);
+      else focusWin(winId);
+    }
+
+    // ====== JANELAS ======
+    function createWindow({ appId, title, contentHtml, onInit, width, height }) {
+      const winId = 'win-' + (winSeq++);
+      const offset = ((winSeq - 2) % 6) * 24;
+      const el = document.createElement('div');
+      el.className = 'app-window';
+      el.id = winId;
+      el.style.left = (110 + offset) + 'px';
+      el.style.top = (40 + offset) + 'px';
+      if (width) el.style.width = width;
+      if (height) el.style.height = height;
+
+      el.innerHTML = `
+        <div class="win-titlebar" onmousedown="startDrag(event, '${winId}')">
+          <div class="win-title-left">
+            ${getAppLogo(appId, 18)}
+            <span class="win-title-text">${title}</span>
+          </div>
+          <div class="win-controls">
+            <button class="win-btn" title="Minimizar" onclick="minimizeWin('${winId}')">−</button>
+            <button class="win-btn" title="Maximizar" onclick="toggleMaxWin('${winId}')">□</button>
+            <button class="win-btn close" title="Fechar (Alt+W)" onclick="closeWin('${winId}')">×</button>
+          </div>
+        </div>
+        <div class="win-body">${contentHtml}</div>
+      `;
+
+      el.addEventListener('mousedown', () => focusWin(winId));
+      windowsLayer.appendChild(el);
+      const winObj = { winId, appId, title, el, minimized: false, state: {} };
+      openWindows.push(winObj);
+      if (onInit) onInit(winObj);
+      focusWin(winId);
+      return winObj;
+    }
+
+    function focusWin(winId) {
+      const w = openWindows.find(x => x.winId === winId);
+      if (!w) return;
+      openWindows.forEach(x => x.el.classList.remove('focused'));
+      w.el.style.zIndex = ++zTop;
+      w.el.classList.add('focused');
+      activeWinId = winId;
+      renderTaskbar();
+    }
+
+    function minimizeWin(winId) {
+      const w = openWindows.find(x => x.winId === winId);
+      if (!w) return;
+      w.minimized = true; w.el.classList.add('minimized'); w.el.classList.remove('focused');
+      const rem = openWindows.filter(x => !x.minimized);
+      activeWinId = rem.length ? rem[rem.length - 1].winId : null;
+      if (activeWinId) focusWin(activeWinId); else renderTaskbar();
+    }
+
+    function toggleMaxWin(winId) {
+      const w = openWindows.find(x => x.winId === winId);
+      if (!w) return;
+      focusWin(winId); w.el.classList.toggle('maximized');
+    }
+
+    function closeWin(winId) {
+      const idx = openWindows.findIndex(x => x.winId === winId);
+      if (idx === -1) return;
+      openWindows[idx].el.remove(); openWindows.splice(idx, 1);
+      const rem = openWindows.filter(x => !x.minimized);
+      activeWinId = rem.length ? rem[rem.length - 1].winId : null;
+      if (activeWinId) focusWin(activeWinId); else renderTaskbar();
+    }
+
+    function setWinTitle(winId, newTitle) {
+      const w = openWindows.find(x => x.winId === winId);
+      if (!w) return;
+      w.title = newTitle; w.el.querySelector('.win-title-text').textContent = newTitle;
+      renderTaskbar();
+    }
+
+    let dragEl = null, dragOffX = 0, dragOffY = 0;
+    function startDrag(e, winId) {
+      if (e.target.closest('button')) return;
+      const w = openWindows.find(x => x.winId === winId);
+      if (!w || w.el.classList.contains('maximized')) return;
+      focusWin(winId);
+      dragEl = w.el;
+      const rect = w.el.getBoundingClientRect();
+      dragOffX = e.clientX - rect.left; dragOffY = e.clientY - rect.top;
+    }
+
+    function openApp(id, opts = {}) {
+      startMenu.classList.remove('open'); searchResults.classList.remove('open'); searchInput.blur();
+      if (id === 'snip') return startSnip();
+      if (id === 'guide') return guideModal.classList.remove('hidden');
+      if (id === 'browser') return openBrowserWin();
+      if (id === 'youtube') return openYouTubeWin();
+      if (id === 'terminal') return openTerminalWin();
+      if (id === 'files') return openExplorerWin(opts.folder || 'Documentos');
+      if (id === 'trash') return openExplorerWin('Lixeira');
+      if (id === 'notepad') return openNotepadWin(opts.file, opts.folder);
+      if (id === 'store') return openStoreWin();
+    }
+
+    function openBrowserWin() {
+      createWindow({
+        appId: 'browser',
+        title: 'Navegador — Google IGU',
+        contentHtml: `
+          <div class="tabs-bar"><button class="tab-add" title="Nova guia">+</button></div>
+          <div class="win-toolbar"><input type="text" class="b-url" value="https://www.google.com/?igu=1" /><button class="b-go">Ir</button></div>
+          <div class="browser-frames"></div>
+        `,
+        onInit(winObj) {
+          const tabsBar = winObj.el.querySelector('.tabs-bar');
+          const addBtn = winObj.el.querySelector('.tab-add');
+          const urlInput = winObj.el.querySelector('.b-url');
+          const goBtn = winObj.el.querySelector('.b-go');
+          const framesBox = winObj.el.querySelector('.browser-frames');
+          let tabs = [], activeId = null, seq = 1;
+          function renderTabs() {
+            tabsBar.querySelectorAll('.browser-tab').forEach(el => el.remove());
+            tabs.forEach(t => {
+              const el = document.createElement('div');
+              el.className = 'browser-tab' + (t.id === activeId ? ' active' : '');
+              el.onclick = () => switchTab(t.id);
+              el.innerHTML = `<span>${t.title}</span><span class="tab-close">×</span>`;
+              el.querySelector('.tab-close').onclick = (e) => {
+                e.stopPropagation();
+                const i = tabs.findIndex(x => x.id === t.id);
+                if (i === -1) return;
+                tabs[i].frame.remove(); tabs.splice(i, 1);
+                if (!tabs.length) addTab();
+                else if (activeId === t.id) switchTab(tabs[Math.max(0, i - 1)].id);
+                else renderTabs();
+              };
+              tabsBar.insertBefore(el, addBtn);
+            });
+          }
+          function switchTab(id) {
+            activeId = id;
+            tabs.forEach(t => t.frame.classList.toggle('active', t.id === id));
+            const cur = tabs.find(t => t.id === id);
+            if (cur) urlInput.value = cur.url;
+            renderTabs();
+          }
+          function addTab(url = 'https://www.google.com/?igu=1') {
+            const id = 't-' + (seq++);
+            const frame = document.createElement('iframe');
+            frame.src = url;
+            frame.setAttribute('allow', 'clipboard-read; clipboard-write; fullscreen');
+            framesBox.appendChild(frame);
+            tabs.push({ id, title: 'Google IGU', url, frame });
+            switchTab(id);
+          }
+          function navigate() {
+            let url = urlInput.value.trim();
+            if (!url.startsWith('http')) url = 'https://' + url;
+            const cur = tabs.find(t => t.id === activeId);
+            if (!cur) return;
+            cur.url = url;
+            cur.title = url.replace(/^https?:\/\/(www\.)?/, '').slice(0, 18) || 'Guia';
+            cur.frame.src = url;
+            renderTabs();
+          }
+          addBtn.onclick = () => addTab(); goBtn.onclick = navigate;
+          urlInput.addEventListener('keydown', e => { if (e.key === 'Enter') navigate(); });
+          addTab();
+        }
+      });
+    }
+
+    function openYouTubeWin() {
+      createWindow({
+        appId: 'youtube',
+        title: 'YouTube',
+        contentHtml: `
+          <div class="win-toolbar"><input type="text" class="yt-in" placeholder="Cole um link do YouTube e aperte Enter..." /><button class="yt-go">Abrir</button></div>
+          <iframe class="yt-frame" src="https://www.youtube.com/embed/dQw4w9WgXcQ"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>
+        `,
+        onInit(winObj) {
+          const inp = winObj.el.querySelector('.yt-in');
+          const btn = winObj.el.querySelector('.yt-go');
+          const frame = winObj.el.querySelector('.yt-frame');
+          const load = () => {
+            const m = inp.value.trim().match(/(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{11})/);
+            if (m) { frame.src = `https://www.youtube.com/embed/${m[1]}?autoplay=1`; showToast('Vídeo carregado'); }
+            else showToast('Cole um link válido do YouTube');
+          };
+          btn.onclick = load; inp.addEventListener('keydown', e => { if (e.key === 'Enter') load(); });
+        }
+      });
+    }
+
+    function openTerminalWin() {
+      createWindow({
+        appId: 'terminal',
+        title: 'Terminal — shescx 11',
+        width: 'min(700px, 85vw)',
+        height: 'min(420px, 70vh)',
+        contentHtml: `
+          <div class="terminal-out">shescx 11 Terminal
+Digite "help" para ver os comandos.
+
+</div>
+          <div class="terminal-in-row"><span>shescx&gt;</span><input type="text" class="term-in" autocomplete="off" /></div>
+        `,
+        onInit(winObj) {
+          const out = winObj.el.querySelector('.terminal-out');
+          const inp = winObj.el.querySelector('.term-in');
+          inp.addEventListener('keydown', e => {
+            if (e.key !== 'Enter') return;
+            const cmd = inp.value.trim(); inp.value = '';
+            out.textContent += `shescx> ${cmd}\n`;
+            if (cmd === 'help') out.textContent += 'Comandos: help, clear, date, whoami, ls, mkdir <nome>, open <app>\n\n';
+            else if (cmd === 'clear') out.textContent = '';
+            else if (cmd === 'date') out.textContent += new Date().toLocaleString('pt-BR') + '\n\n';
+            else if (cmd === 'whoami') out.textContent += 'usuario@shescx-11\n\n';
+            else if (cmd === 'ls') out.textContent += [...getAllFolders(), 'Lixeira'].map(f => `${f}: ${(fs[f] || []).map(x => x.name).join(', ') || '(vazia)'}`).join('\n') + '\n\n';
+            else if (cmd.startsWith('mkdir ')) {
+              const name = cmd.slice(6).trim();
+              if (name && !fs[name]) { fs[name] = []; persistFS(); renderDesktop(); refreshAllExplorers(); out.textContent += `Pasta criada: ${name}\n\n`; }
+            } else if (cmd.startsWith('open ')) openApp(cmd.slice(5).trim());
+            else if (cmd) out.textContent += `Comando não encontrado: ${cmd}\n\n`;
+            out.scrollTop = out.scrollHeight;
+          });
+          setTimeout(() => inp.focus(), 40);
+        }
+      });
+    }
+
+    function openNotepadWin(file = null, folder = 'Documentos') {
+      createWindow({
+        appId: 'notepad',
+        title: file ? `Bloco de Notas — ${file.name}` : 'Bloco de Notas — Sem título',
+        width: 'min(640px, 85vw)',
+        height: 'min(440px, 72vh)',
+        contentHtml: `
+          <div class="win-toolbar"><button class="np-save">Salvar (Ctrl+S)</button><button class="np-new">Novo</button></div>
+          <textarea class="notepad-area" placeholder="Digite aqui... Ctrl+S para salvar.">${file ? file.content : ''}</textarea>
+        `,
+        onInit(winObj) {
+          winObj.state = { fileId: file ? file.id : null, folder };
+          const area = winObj.el.querySelector('.notepad-area');
+          winObj.el.querySelector('.np-save').onclick = () => openSaveModal(winObj.winId);
+          winObj.el.querySelector('.np-new').onclick = () => {
+            winObj.state.fileId = null; area.value = '';
+            setWinTitle(winObj.winId, 'Bloco de Notas — Sem título');
+          };
+          setTimeout(() => area.focus(), 40);
+        }
+      });
+    }
+
+    async function openViewerWin(file) {
+      const src = await resolveFileUrl(file);
+      if (!src) return showToast('Arquivo de imagem não encontrado.');
+      createWindow({
+        appId: 'snip',
+        title: file.name,
+        width: 'min(720px, 86vw)',
+        height: 'min(480px, 76vh)',
+        contentHtml: `<img class="img-viewer-img" src="${src}" alt="${file.name}" />`
+      });
+    }
+
+    async function openMediaPlayerWin(file) {
+      const src = await resolveFileUrl(file);
+      if (!src) return showToast('Arquivo de mídia não encontrado.');
+      const isVideo = file.type === 'video';
+      createWindow({
+        appId: isVideo ? 'video' : 'audio',
+        title: file.name,
+        width: isVideo ? 'min(740px, 86vw)' : 'min(520px, 82vw)',
+        height: isVideo ? 'min(480px, 76vh)' : 'min(260px, 45vh)',
+        contentHtml: isVideo
+          ? `<div class="media-box"><video src="${src}" controls autoplay></video></div>`
+          : `<div class="media-box">${getAppLogo('audio', 46)}<div class="media-title">${file.name}</div><audio src="${src}" controls autoplay></audio></div>`
+      });
+    }
+
+    function openExecutableWin(file) {
+      const isShexe = file.type === 'shexe';
+      createWindow({
+        appId: isShexe ? 'shexe' : 'exe',
+        title: `Executar — ${file.name}`,
+        width: 'min(520px, 84vw)',
+        height: 'min(340px, 60vh)',
+        contentHtml: `
+          <div class="media-box" style="text-align:center;">
+            ${getAppLogo(isShexe ? 'shexe' : 'exe', 48)}
+            <div class="media-title">${file.name}</div>
+            <div style="font-size:12.5px;color:#b0b0b0;">Formato suportado: <b>.${isShexe ? 'shexe' : 'exe'}</b></div>
+            <div style="display:flex;gap:10px;">
+              <button class="store-btn ex-run">Abrir app</button>
+              <button class="store-btn ex-dl">Baixar arquivo</button>
+            </div>
+          </div>
+        `,
+        onInit(winObj) {
+          winObj.el.querySelector('.ex-run').onclick = () => {
+            if (file.name.toLowerCase().includes('notes')) openApp('notepad');
+            else if (file.name.toLowerCase().includes('media')) openApp('files', { folder: 'Músicas' });
+            else if (file.name.toLowerCase().includes('sysinfo')) openApp('terminal');
+            else showToast(`${file.name} executado no shescx 11!`);
+          };
+          winObj.el.querySelector('.ex-dl').onclick = () => triggerDownload(file.name, file.content || 'shescx-package');
+        }
+      });
+    }
+
+    function triggerDownload(name, content) {
+      const a = document.createElement('a');
+      if (typeof content === 'string' && (content.startsWith('data:') || content.startsWith('blob:'))) a.href = content;
+      else a.href = URL.createObjectURL(new Blob([content || ''], { type: 'application/octet-stream' }));
+      a.download = name; a.click();
+    }
+
+    async function downloadFile(folder, fileId) {
+      const file = (fs[folder] || []).find(f => f.id === fileId);
+      if (!file) return;
+      const url = await resolveFileUrl(file);
+      triggerDownload(file.name, url || '');
+    }
+
+    function openStoreWin() {
+      createWindow({
+        appId: 'store',
+        title: 'shescx Store — Apps (.exe / .shexe)',
+        contentHtml: `<div class="list-view">${
+          storeCatalog.map((item, i) => `
+            <div class="list-card">
+              <div style="display:flex;align-items:center;gap:8px;">${getAppLogo(item.ext, 24)}<strong>${item.name}</strong></div>
+              <small>${item.desc} • Extensão: .${item.ext}</small>
+              <button class="store-btn" onclick="downloadStoreApp(${i})">Baixar .${item.ext}</button>
+            </div>
+          `).join('')
+        }</div>`
+      });
+    }
+
+    function downloadStoreApp(index) {
+      const item = storeCatalog[index];
+      if (!item) return;
+      const content = `SHESCX_PACKAGE\nNAME=${item.name}\nEXT=${item.ext}\nPAYLOAD=${item.payload}\n`;
+      const id = 'pkg-' + Date.now() + Math.random().toString(36).slice(2, 5);
+      fs.Downloads.push({ id, name: item.name, type: item.ext, content, date: new Date().toLocaleDateString('pt-BR') });
+      persistFS(); refreshAllExplorers();
+      triggerDownload(item.name, content);
+      showToast(`${item.name} baixado e salvo em Downloads!`);
+    }
+
+    function openExplorerWin(startFolder = 'Documentos') {
+      createWindow({
+        appId: startFolder === 'Lixeira' ? 'trash' : 'files',
+        title: startFolder === 'Lixeira' ? 'Lixeira' : 'Explorador de Arquivos',
+        contentHtml: `
+          <div class="explorer-wrap">
+            <div class="explorer-nav">
+              <button class="explorer-nav-btn ex-back" title="Voltar">←</button>
+              <button class="explorer-nav-btn ex-ref" title="Atualizar">↻</button>
+              <div class="explorer-address"></div>
+              <button class="explorer-action-btn ex-new-folder">+ Nova Pasta</button>
+              <button class="explorer-action-btn danger ex-empty" style="display:none;">Esvaziar Lixeira</button>
+            </div>
+            <div class="explorer-main">
+              <div class="explorer-sidebar"></div>
+              <div class="explorer-content"></div>
+            </div>
+            <div class="explorer-status"><span class="ex-count">0 itens</span><span>Arraste arquivos, vídeos, áudios, .exe ou .shexe aqui</span></div>
+          </div>
+        `,
+        onInit(winObj) {
+          winObj.state = { folder: startFolder, history: [startFolder] };
+          winObj.state.render = () => renderExplorerInstance(winObj);
+
+          const contentEl = winObj.el.querySelector('.explorer-content');
+          contentEl.addEventListener('dragover', (e) => {
+            if (winObj.state.folder === 'Lixeira') return;
+            e.preventDefault(); e.stopPropagation();
+            document.body.classList.remove('drag-over');
+            contentEl.classList.add('folder-drop');
+          });
+          contentEl.addEventListener('dragleave', () => contentEl.classList.remove('folder-drop'));
+          contentEl.addEventListener('drop', (e) => {
+            if (winObj.state.folder === 'Lixeira') return;
+            e.preventDefault(); e.stopPropagation();
+            contentEl.classList.remove('folder-drop');
+            document.body.classList.remove('drag-over');
+            ingestFilesToFolder(e.dataTransfer?.files, winObj.state.folder);
+          });
+
+          winObj.el.querySelector('.ex-back').onclick = () => {
+            if (winObj.state.history.length > 1) {
+              winObj.state.history.pop();
+              winObj.state.folder = winObj.state.history[winObj.state.history.length - 1];
+              winObj.state.render();
+            }
+          };
+          winObj.el.querySelector('.ex-ref').onclick = () => winObj.state.render();
+          winObj.el.querySelector('.ex-new-folder').onclick = () => openFolderModal();
+          winObj.el.querySelector('.ex-empty').onclick = () => emptyTrash();
+          winObj.state.render();
+        }
+      });
+    }
+
+    function renderExplorerInstance(winObj) {
+      const folder = winObj.state.folder;
+      const isTrash = folder === 'Lixeira';
+      winObj.el.querySelector('.explorer-address').textContent = isTrash ? 'Lixeira' : `Este Computador > ${folder}`;
+      winObj.el.querySelector('.ex-empty').style.display = isTrash ? 'inline-block' : 'none';
+
+      const sidebar = winObj.el.querySelector('.explorer-sidebar');
+      const allFolders = getAllFolders();
+      sidebar.innerHTML = `<div class="explorer-side-label">Pastas</div>` +
+        allFolders.map(f => `
+          <div class="explorer-side-item ${f === folder ? 'active' : ''}" data-f="${f}">
+            ${getAppLogo(f === 'Músicas' ? 'audio' : f === 'Vídeos' ? 'video' : 'files', 16)}<span>${f}</span>
+          </div>
+        `).join('') +
+        `<div class="explorer-side-label">Sistema</div>
+         <div class="explorer-side-item ${isTrash ? 'active' : ''}" data-f="Lixeira">
+           ${getAppLogo('trash', 16)}<span>Lixeira (${fs.Lixeira.length})</span>
+         </div>`;
+
+      sidebar.querySelectorAll('.explorer-side-item').forEach(el => {
+        el.onclick = () => {
+          const target = el.dataset.f;
+          if (target !== winObj.state.folder) {
+            winObj.state.history.push(target);
+            winObj.state.folder = target;
+          }
+          winObj.state.render();
+        };
+      });
+
+      const items = fs[folder] || [];
+      winObj.el.querySelector('.ex-count').textContent = `${items.length} ${items.length === 1 ? 'item' : 'itens'}`;
+
+      const content = winObj.el.querySelector('.explorer-content');
+      let html = `<div class="explorer-header-row"><div>Nome</div><div>Data</div><div>Tipo</div><div>Ações</div></div>`;
+      if (!items.length) {
+        html += `<div style="padding:28px;text-align:center;color:#7a7a7a;font-size:13px;">${isTrash ? 'A Lixeira está vazia.' : 'Esta pasta está vazia. Arraste arquivos, áudios, vídeos, .exe ou .shexe para cá.'}</div>`;
+      } else {
+        html += items.map(item => `
+          <div class="explorer-row"
+               onclick="${isTrash ? '' : `openFile('${folder}', '${item.id}')`}"
+               oncontextmenu="${isTrash ? '' : `showFileContext(event, '${folder}', '${item.id}')`}">
+            <div class="name-col">${fileIcon(item, 16)}<span>${item.name}</span></div>
+            <div class="meta-col">${item.date || ''}</div>
+            <div class="meta-col">${fileTypeLabel(item)}</div>
+            <div>
+              ${isTrash
+                ? `<button class="explorer-action-btn" onclick="event.stopPropagation(); restoreFromTrash('${item.id}')">Restaurar</button>
+                   <button class="explorer-action-btn danger" onclick="event.stopPropagation(); deleteForever('${item.id}')">Apagar</button>`
+                : `<button class="explorer-action-btn danger" onclick="event.stopPropagation(); moveToTrash('${folder}', '${item.id}')">Excluir</button>`}
+            </div>
+          </div>
+        `).join('');
+      }
+      content.innerHTML = html;
+    }
+
+    function refreshAllExplorers() {
+      openWindows.forEach(w => {
+        if ((w.appId === 'files' || w.appId === 'trash') && w.state.render) w.state.render();
+      });
+    }
+
+    function openFile(folder, fileId) {
+      const file = (fs[folder] || []).find(f => f.id === fileId);
+      if (!file) return;
+      if (file.type === 'image') openViewerWin(file);
+      else if (file.type === 'audio' || file.type === 'video') openMediaPlayerWin(file);
+      else if (file.type === 'exe' || file.type === 'shexe') openExecutableWin(file);
+      else openNotepadWin(file, folder);
+    }
+
+    function moveToTrash(folder, fileId) {
+      const idx = (fs[folder] || []).findIndex(f => f.id === fileId);
+      if (idx === -1) return;
+      const [item] = fs[folder].splice(idx, 1);
+      item.origin = folder;
+      fs.Lixeira.push(item);
+      persistFS(); refreshAllExplorers(); renderDesktop();
+      showToast(`${item.name} movido para a Lixeira.`);
+    }
+
+    function restoreFromTrash(fileId) {
+      const idx = fs.Lixeira.findIndex(f => f.id === fileId);
+      if (idx === -1) return;
+      const [item] = fs.Lixeira.splice(idx, 1);
+      const dest = fs[item.origin] ? item.origin : 'Documentos';
+      delete item.origin;
+      fs[dest].push(item);
+      persistFS(); refreshAllExplorers(); renderDesktop();
+      showToast(`Restaurado em ${dest}.`);
+    }
+
+    function deleteForever(fileId) {
+      const target = fs.Lixeira.find(f => f.id === fileId);
+      if (target && target.inIndexedDB) deleteBlobFromDB(target.id);
+      fs.Lixeira = fs.Lixeira.filter(f => f.id !== fileId);
+      persistFS(); refreshAllExplorers(); renderDesktop();
+      showToast('Excluído permanentemente.');
+    }
+
+    function emptyTrash() {
+      fs.Lixeira.forEach(f => { if (f.inIndexedDB) deleteBlobFromDB(f.id); });
+      fs.Lixeira = [];
+      persistFS(); refreshAllExplorers(); renderDesktop();
+      showToast('Lixeira esvaziada.');
+    }
+
+    // ====== SALVAR COMO (Ctrl + S) ======
+    function openSaveModal(winId) {
+      const w = openWindows.find(x => x.winId === winId);
+      if (!w || w.appId !== 'notepad') return;
+      savingWinId = winId;
+      const sel = document.getElementById('saveFolderSelect');
+      sel.innerHTML = getAllFolders().map(f => `<option value="${f}">${f}</option>`).join('');
+      sel.value = fs[w.state.folder] ? w.state.folder : 'Documentos';
+      const existing = (fs[w.state.folder] || []).find(f => f.id === w.state.fileId);
+      const inp = document.getElementById('saveFileName');
+      inp.value = existing ? existing.name : 'novo-texto.txt';
+      saveModal.classList.add('open');
+      setTimeout(() => { inp.focus(); inp.select(); }, 30);
+    }
+
+    function closeSaveModal() { saveModal.classList.remove('open'); savingWinId = null; }
+
+    function confirmSaveFile() {
+      const w = openWindows.find(x => x.winId === savingWinId);
+      if (!w) return closeSaveModal();
+      let name = document.getElementById('saveFileName').value.trim();
+      const folder = document.getElementById('saveFolderSelect').value;
+      if (!name) return showToast('Digite um nome para o arquivo.');
+      if (!name.includes('.')) name += '.txt';
+
+      const content = w.el.querySelector('.notepad-area').value;
+      const date = new Date().toLocaleDateString('pt-BR');
+      const arr = fs[folder] || [];
+      const existing = arr.find(f => f.name.toLowerCase() === name.toLowerCase());
+      if (existing) { existing.content = content; existing.date = date; w.state.fileId = existing.id; }
+      else {
+        const id = 'file-' + Date.now();
+        arr.push({ id, name, type: detectFileType(name), content, date });
+        fs[folder] = arr; w.state.fileId = id;
+      }
+      w.state.folder = folder;
+      setWinTitle(w.winId, `Bloco de Notas — ${name}`);
+      persistFS(); refreshAllExplorers(); renderDesktop(); closeSaveModal();
+      showToast(`Salvo em ${folder}\\${name}`);
+    }
+
+    // ====== MENU INICIAR & PESQUISA ======
+    function toggleStartMenu() {
+      const willOpen = !startMenu.classList.contains('open');
+      startMenu.classList.toggle('open', willOpen);
+      if (willOpen) { searchResults.classList.remove('open'); renderMenu(); }
+    }
+
+    function renderMenu() {
+      appGrid.innerHTML = apps.map((app, i) => `
+        <div class="app-item ${i === menuIndex ? 'selected' : ''}"
+             onclick="openApp('${app.id}')"
+             oncontextmenu="showAppContext(event, '${app.id}')">
+          ${getAppLogo(app.id, 30)}
+          <span>${app.name}</span>
+        </div>
+      `).join('');
+    }
+
+    function renderSearch(query) {
+      const q = query.trim().toLowerCase();
+      searchMatches = q ? apps.filter(a => a.name.toLowerCase().includes(q)) : [...apps];
+      if (searchIndex >= searchMatches.length) searchIndex = 0;
+      searchResults.innerHTML = searchMatches.length
+        ? searchMatches.map((m, i) => `
+            <div class="search-results-item ${i === searchIndex ? 'selected' : ''}"
+                 onclick="openApp('${m.id}')"
+                 oncontextmenu="showAppContext(event, '${m.id}')">
+              ${getAppLogo(m.id, 18)}<span>${m.name}</span>
+            </div>
+          `).join('')
+        : `<div class="search-results-item" style="opacity:.6;">Nenhum resultado</div>`;
+      searchResults.classList.add('open');
+      startMenu.classList.remove('open');
+    }
+
+    searchInput.addEventListener('focus', () => renderSearch(searchInput.value));
+    searchInput.addEventListener('input', (e) => { searchIndex = 0; renderSearch(e.target.value); });
+
+    document.addEventListener('click', (e) => {
+      if (!startMenu.contains(e.target)) startMenu.classList.remove('open');
+      if (!searchResults.contains(e.target) && e.target !== searchInput) searchResults.classList.remove('open');
+      if (!contextMenu.contains(e.target)) closeContextMenu();
+    });
+
+    // ====== PRINT (Alt + Shift + P) ======
+    const snipOverlay = document.getElementById('snipOverlay');
+    const snipBox = document.getElementById('snipBox');
+    const snipPreview = document.getElementById('snipPreview');
+    let isSnipping = false, snipStartX = 0, snipStartY = 0, lastSnipDataUrl = null;
+
+    function startSnip() { snipBox.style.display = 'none'; snipOverlay.classList.add('active'); }
+    function cancelSnip() { isSnipping = false; snipBox.style.display = 'none'; snipOverlay.classList.remove('active'); }
+    function closeSnipPreview() { snipPreview.classList.remove('show'); }
+    function downloadSnip() { if (lastSnipDataUrl) triggerDownload(`shescx11-print-${Date.now()}.png`, lastSnipDataUrl); }
+
+    snipOverlay.addEventListener('mousedown', (e) => {
+      if (e.target.closest('.snip-toolbar')) return;
+      isSnipping = true;
+      snipStartX = e.clientX; snipStartY = e.clientY;
+      snipBox.style.left = snipStartX + 'px'; snipBox.style.top = snipStartY + 'px';
+      snipBox.style.width = '0px'; snipBox.style.height = '0px'; snipBox.style.display = 'block';
+    });
+    snipOverlay.addEventListener('mousemove', (e) => {
+      if (!isSnipping) return;
+      snipBox.style.left = Math.min(e.clientX, snipStartX) + 'px';
+      snipBox.style.top = Math.min(e.clientY, snipStartY) + 'px';
+      snipBox.style.width = Math.abs(e.clientX - snipStartX) + 'px';
+      snipBox.style.height = Math.abs(e.clientY - snipStartY) + 'px';
+    });
+    snipOverlay.addEventListener('mouseup', async (e) => {
+      if (!isSnipping) return;
+      isSnipping = false;
+      const x = Math.min(e.clientX, snipStartX), y = Math.min(e.clientY, snipStartY);
+      const w = Math.round(Math.abs(e.clientX - snipStartX)), h = Math.round(Math.abs(e.clientY - snipStartY));
+      cancelSnip();
+      if (w < 12 || h < 12) return;
+      if (typeof html2canvas !== 'function') return showToast('Sem conexão para carregar o capturador.');
+      try {
+        const fullCanvas = await html2canvas(document.body, { useCORS: true, backgroundColor: '#050505', scale: 1 });
+        const crop = document.createElement('canvas');
+        crop.width = w; crop.height = h;
+        crop.getContext('2d').drawImage(fullCanvas, x, y, w, h, 0, 0, w, h);
+        const dataUrl = crop.toDataURL('image/png');
+        lastSnipDataUrl = dataUrl;
+        document.getElementById('snipPreviewImg').src = dataUrl;
+        document.getElementById('snipDims').textContent = `${w} × ${h} px`;
+        snipPreview.classList.add('show');
+        const name = `print-${new Date().toTimeString().slice(0, 8).replace(/:/g, '-')}.png`;
+        fs.Imagens.push({ id: 'img-' + Date.now(), name, type: 'image', content: dataUrl, date: new Date().toLocaleDateString('pt-BR') });
+        persistFS(); refreshAllExplorers();
+        showToast(`Print salvo em Imagens\\${name}`);
+      } catch { showToast('Erro ao capturar a área.'); }
+    });
+
+    // ====== ATALHOS ======
+    let altPressedAlone = false;
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey && e.code === 'KeyS') {
+        e.preventDefault();
+        const w = openWindows.find(x => x.winId === activeWinId);
+        if (w && w.appId === 'notepad') openSaveModal(w.winId);
+        return;
+      }
+      if (e.key === 'Alt') { e.preventDefault(); if (!e.repeat) altPressedAlone = true; return; }
+      if (e.altKey) altPressedAlone = false;
+
+      if (e.altKey && !e.shiftKey && e.code === 'KeyW') {
+        e.preventDefault();
+        if (saveModal.classList.contains('open')) return closeSaveModal();
+        if (folderModal.classList.contains('open')) return closeFolderModal();
+        if (!guideModal.classList.contains('hidden')) {
+          guideModal.classList.add('hidden');
+          showToast('Guia fechado. Aperte Alt para abrir o Menu.');
+          return;
+        }
+        if (activeWinId) closeWin(activeWinId);
+        return;
+      }
+      if (e.altKey && !e.shiftKey && e.code === 'KeyS') {
+        e.preventDefault();
+        if (!guideModal.classList.contains('hidden')) guideModal.classList.add('hidden');
+        searchInput.focus(); searchIndex = 0; renderSearch(searchInput.value);
+        return;
+      }
+      if (e.altKey && e.shiftKey && e.code === 'KeyP') {
+        e.preventDefault();
+        if (!guideModal.classList.contains('hidden')) guideModal.classList.add('hidden');
+        startSnip();
+        return;
+      }
+      if (e.key === 'Escape') {
+        cancelSnip(); closeSaveModal(); closeFolderModal(); closeContextMenu();
+        startMenu.classList.remove('open'); searchResults.classList.remove('open'); searchInput.blur();
+        return;
+      }
+      if (startMenu.classList.contains('open')) {
+        if (e.key === 'ArrowRight') { e.preventDefault(); menuIndex = (menuIndex + 1) % apps.length; renderMenu(); }
+        else if (e.key === 'ArrowLeft') { e.preventDefault(); menuIndex = (menuIndex - 1 + apps.length) % apps.length; renderMenu(); }
+        else if (e.key === 'ArrowDown') { e.preventDefault(); menuIndex = (menuIndex + 3) % apps.length; renderMenu(); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); menuIndex = (menuIndex - 3 + apps.length) % apps.length; renderMenu(); }
+        else if (e.key === 'Enter') { e.preventDefault(); openApp(apps[menuIndex].id); }
+        return;
+      }
+      if (searchResults.classList.contains('open')) {
+        if (e.key === 'ArrowDown') { e.preventDefault(); if (searchMatches.length) searchIndex = (searchIndex + 1) % searchMatches.length; renderSearch(searchInput.value); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); if (searchMatches.length) searchIndex = (searchIndex - 1 + searchMatches.length) % searchMatches.length; renderSearch(searchInput.value); }
+        else if (e.key === 'Enter') { e.preventDefault(); if (searchMatches[searchIndex]) openApp(searchMatches[searchIndex].id); }
+        return;
+      }
+      if (
+        !startMenu.classList.contains('open') &&
+        !searchResults.classList.contains('open') &&
+        !saveModal.classList.contains('open') &&
+        !folderModal.classList.contains('open') &&
+        guideModal.classList.contains('hidden') &&
+        document.activeElement.tagName !== 'INPUT' &&
+        document.activeElement.tagName !== 'TEXTAREA' &&
+        selectedDesktopIdx >= 0
+      ) {
+        const total = getDesktopItems().length;
+        if (e.key === 'Enter') { e.preventDefault(); openDesktopItem(selectedDesktopIdx); }
+        else if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); selectedDesktopIdx = (selectedDesktopIdx + 1) % total; renderDesktop(); }
+        else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); selectedDesktopIdx = (selectedDesktopIdx - 1 + total) % total; renderDesktop(); }
+      }
+    });
+
+    document.addEventListener('keyup', (e) => {
+      if (e.key === 'Alt' && altPressedAlone) {
+        e.preventDefault(); altPressedAlone = false;
+        if (!guideModal.classList.contains('hidden')) return;
+        toggleStartMenu();
+      }
+    });
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('clockTime').textContent = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      document.getElementById('clockDate').textContent = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    const testImg = new Image();
+    testImg.onload = () => { document.getElementById('wallpaperFallback').style.display = 'none'; };
+    testImg.src = '11.jpg';
+
+    (async () => {
+      await openMediaDB();
+      // Restaura miniaturas de imagens salvas no IndexedDB
+      for (const f of (fs.Desktop || [])) {
+        if (f.type === 'image' && f.inIndexedDB) await resolveFileUrl(f);
+      }
+      renderDesktop();
+      renderTaskbar();
+      renderMenu();
+    })();
+  </script>
+</body>
+</html>
